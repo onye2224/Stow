@@ -136,3 +136,15 @@ pub const TOPIC_INSURANCE_FUNDED: &str = "insurance_funded";
 pub const TOPIC_INSURANCE_CLAIM_APPROVED: &str = "insurance_claim_approved";
 /// Emitted when an insurance claim is redeemed.
 pub const TOPIC_INSURANCE_CLAIM_REDEEMED: &str = "insurance_claim_redeemed";
+
+// --- balance snapshot (#703) ----------------------------------------------
+/// Emitted at the end of a successful `take_snapshot` call.
+///
+/// Topics: `(Symbol("snapshot_taken"), owner: Address)`
+/// Data:   `(owner: Address, balance: i128, taken_at: u64)`
+pub const TOPIC_SNAPSHOT_TAKEN: &str = "snapshot_taken";
+/// Emitted at the end of a successful `get_snapshot` call.
+///
+/// Topics: `(Symbol("snapshot_queried"), owner: Address)`
+/// Data:   `(owner: Address, balance: i128, taken_at: u64)`
+pub const TOPIC_SNAPSHOT_QUERIED: &str = "snapshot_queried";

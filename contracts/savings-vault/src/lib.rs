@@ -30,6 +30,7 @@ mod limits;
 mod challenge;
 mod locked;
 pub mod rewards;
+mod snapshot;
 mod storage;
 mod timelock;
 mod types;
@@ -43,11 +44,15 @@ mod test;
 #[path = "test/limits_test.rs"]
 mod limits_test;
 
+#[cfg(test)]
+#[path = "test/snapshot_test.rs"]
+mod snapshot_test;
+
 use soroban_sdk::{contract, contractimpl, Address, BytesN, Env, Map, String};
 
 use crate::error::Error;
 use crate::types::{
-    CompoundFrequency, FlexibleAccount, Goal, Group, GroupLimits, InsuranceClaimRecord, InterestAccount,
+    BalanceSnapshot, CompoundFrequency, FlexibleAccount, Goal, Group, GroupLimits, InsuranceClaimRecord, InterestAccount,
     LockedPlan, Proposal, UpgradeProposal,
 };
 
@@ -535,6 +540,29 @@ impl SavingsVault {
     /// Read an insurance claim record.
     pub fn insurance_claim(env: Env, claimant: Address) -> Result<InsuranceClaimRecord, Error> {
         insurance::get_claim(&env, claimant)
+    }
+
+    // --- balance snapshot (#703) ------------------------------------------
+
+    /// Capture the caller's current flexible-account balance as a snapshot.
+    ///
+    /// - `owner.require_auth()`. Only the account owner can take their own
+    ///   snapshot.
+    /// - Errors `NotFound` if the owner has no flexible account yet.
+    /// - Overwrites any previously stored snapshot for the same owner.
+    /// - Emits a `snapshot_taken` event.
+    pub fn take_snapshot(env: Env, owner: Address) -> Result<(), Error> {
+        snapshot::take_snapshot(&env, owner)
+    }
+
+    /// Return the most recent snapshot taken for `owner`.
+    ///
+    /// - No auth required — snapshots are public read.
+    /// - Errors `SnapshotNotFound` if `take_snapshot` has never been called
+    ///   for this owner.
+    /// - Emits a `snapshot_queried` event.
+    pub fn get_snapshot(env: Env, owner: Address) -> Result<BalanceSnapshot, Error> {
+        snapshot::get_snapshot(&env, owner)
     }
 }
 

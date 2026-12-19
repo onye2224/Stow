@@ -18,6 +18,7 @@ use soroban_sdk::contracterror;
 /// - 90-99: Time-based operations
 /// - 110-119: Storage & State
 /// - 120-129: Rewards
+/// - 130-139: Snapshot
 #[contracterror]
 #[derive(Copy, Clone, Debug, Eq, PartialEq, PartialOrd, Ord)]
 #[repr(u32)]
@@ -110,4 +111,8 @@ pub enum Error {
     InvalidRewardConfig = 121,
     /// No reward has accrued yet (nothing to claim).
     NoRewardAccrued = 122,
+
+    // --- Snapshot (130-139) ---
+    /// No balance snapshot has been taken for this owner yet.
+    SnapshotNotFound = 130,
 }
