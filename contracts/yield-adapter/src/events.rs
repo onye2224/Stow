@@ -45,6 +45,10 @@ pub const TOPIC_INIT: &str = "init";
 ///
 /// Topics `(Symbol("admin_set"),)` → data `(previous_admin, new_admin, timestamp)`.
 pub const TOPIC_ADMIN_SET: &str = "admin_set";
+/// Emitted at the end of a successful `transfer_admin` call.
+///
+/// Topics `(Symbol("admin_transferred"),)` → data `(previous_admin, new_admin, timestamp)`.
+pub const TOPIC_ADMIN_TRANSFERRED: &str = "admin_transferred";
 /// Emitted at the end of a successful `set_paused` call.
 ///
 /// Topics `(Symbol("paused_changed"),)` → data `(caller, paused, timestamp)`.
@@ -119,6 +123,19 @@ pub fn publish_init(env: &Env, admin: &Address, treasury: &Address, token: &Addr
 pub fn publish_admin_set(env: &Env, previous_admin: &Address, new_admin: &Address) {
     env.events().publish(
         (Symbol::new(env, TOPIC_ADMIN_SET),),
+        (
+            previous_admin.clone(),
+            new_admin.clone(),
+            env.ledger().timestamp(),
+        ),
+    );
+}
+
+/// `admin_transferred` — topics `(admin_transferred,)`, data
+/// `(previous_admin, new_admin, timestamp: u64)`.
+pub fn publish_admin_transferred(env: &Env, previous_admin: &Address, new_admin: &Address) {
+    env.events().publish(
+        (Symbol::new(env, TOPIC_ADMIN_TRANSFERRED),),
         (
             previous_admin.clone(),
             new_admin.clone(),

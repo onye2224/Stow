@@ -100,6 +100,31 @@ pub fn set_admin(env: &Env, new_admin: Address) -> Result<(), Error> {
     Ok(())
 }
 
+/// Transfer the admin role to `new_admin` (issue #773). Admin-only.
+///
+/// - `caller.require_auth()`; errors `Error::Unauthorized` unless `caller` is
+///   the current admin, `Error::NotInitialized` before `initialize`.
+/// - Errors `Error::InvalidAdmin` if `new_admin` is already the admin.
+/// - Emits `admin_transferred` with the previous and new admin.
+pub fn transfer_admin(env: &Env, caller: Address, new_admin: Address) -> Result<(), Error> {
+    extend_instance_ttl(env);
+
+    let current_admin = admin(env)?;
+    caller.require_auth();
+    if caller != current_admin {
+        return Err(Error::Unauthorized);
+    }
+    if new_admin == current_admin {
+        return Err(Error::InvalidAdmin);
+    }
+
+    env.storage().instance().set(&DataKey::Admin, &new_admin);
+
+    events::publish_admin_transferred(env, &current_admin, &new_admin);
+
+    Ok(())
+}
+
 /// Change the treasury address that receives collected performance fees.
 /// Admin-only.
 ///
