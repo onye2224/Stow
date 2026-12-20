@@ -50,6 +50,7 @@ mod types;
 pub mod upgrade;
 mod voting;
 mod withdraw_whitelist;
+mod multi_token;
 
 #[cfg(test)]
 mod test;
@@ -70,6 +71,9 @@ mod profit_share_test;
 #[cfg(test)]
 #[path = "test/withdraw_whitelist_test.rs"]
 mod withdraw_whitelist_test;
+#[cfg(test)]
+#[path = "test/multi_token_test.rs"]
+mod multi_token_test;
 
 use soroban_sdk::{contract, contractimpl, Address, BytesN, Env, Map, String, Vec};
 
@@ -1213,5 +1217,27 @@ impl SavingsVault {
     /// Whether `address` is on the withdrawal-address whitelist.
     pub fn is_withdraw_whitelisted(env: Env, address: Address) -> bool {
         withdraw_whitelist::is_withdraw_whitelisted(&env, &address)
+    }
+    // --- multi-token deposit support (#706) --------------------------------
+
+    /// Register `token` as an extra supported token for the vault.
+    /// Admin-only. Errors `InvalidParameters` if `token` is the primary
+    /// vault token, `TokenAlreadySupported` if already registered,
+    /// `TooManySupportedTokens` when the cap is reached. Emits `token_added`.
+    pub fn add_supported_token(env: Env, caller: Address, token: Address) -> Result<(), Error> {
+        multi_token::add_supported_token(&env, caller, token)
+    }
+
+    /// Remove a previously registered extra token. Admin-only. Errors
+    /// `InvalidParameters` for the primary token, `NotFound` if not registered.
+    /// Emits `token_removed`.
+    pub fn remove_supported_token(env: Env, caller: Address, token: Address) -> Result<(), Error> {
+        multi_token::remove_supported_token(&env, caller, token)
+    }
+
+    /// Return the full list of supported tokens: the primary vault token
+    /// followed by any extras registered via `add_supported_token`.
+    pub fn get_supported_tokens(env: Env) -> soroban_sdk::Vec<Address> {
+        multi_token::get_supported_tokens(&env)
     }
 }

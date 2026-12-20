@@ -298,3 +298,15 @@ pub const TOPIC_WITHDRAW_ADDRESS_ADDED: &str = "WithdrawAddressAdded";
 /// Topics: `(Symbol("WithdrawAddressRemoved"), address: Address)`
 /// Data:   `(address: Address, whitelist_size: u32, timestamp: u64)`
 pub const TOPIC_WITHDRAW_ADDRESS_REMOVED: &str = "WithdrawAddressRemoved";
+
+// --- multi-token deposit support (#706) -----------------------------------
+/// Emitted at the end of a successful `add_supported_token` call.
+///
+/// Topics: `(Symbol("token_added"), token: Address)`
+/// Data:   `(caller: Address, token: Address, timestamp: u64)`
+pub const TOPIC_TOKEN_ADDED: &str = "token_added";
+/// Emitted at the end of a successful `remove_supported_token` call.
+///
+/// Topics: `(Symbol("token_removed"), token: Address)`
+/// Data:   `(caller: Address, token: Address, timestamp: u64)`
+pub const TOPIC_TOKEN_REMOVED: &str = "token_removed";

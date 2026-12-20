@@ -949,4 +949,12 @@ pub enum DataKey {
     /// (bounded by [`crate::withdraw_whitelist::MAX_WHITELIST_SIZE`]) read on
     /// withdrawal checks. TTL: bumped alongside the rest of instance storage.
     WithdrawWhitelist,
+
+    // --- Multi-token deposit support (#706) ---
+    /// Extra supported token addresses beyond the primary vault token:
+    /// `Vec<Address>`.
+    ///
+    /// Durability: persistent — the list may grow over time.
+    /// TTL: bumped on every read/write via `extend_persistent_ttl`.
+    SupportedTokens,
 }

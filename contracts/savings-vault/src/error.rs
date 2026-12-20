@@ -173,4 +173,10 @@ pub enum Error {
     WhitelistFull = 157,
     /// The address is already present in the withdrawal-address whitelist.
     WhitelistEntryExists = 158,
+
+    // --- Multi-token deposit support (#706) ---
+    /// The token is already in the supported-token list.
+    TokenAlreadySupported = 161,
+    /// The vault has reached the maximum number of extra supported tokens.
+    TooManySupportedTokens = 162,
 }
